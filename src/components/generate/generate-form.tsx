@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,6 +48,11 @@ export function GenerateForm({ experienceCards }: GenerateFormProps) {
     if (res.ok) {
       const data = await res.json();
       router.push(`/generate/${data.id}`);
+    } else {
+      const err = await res.json().catch(() => null);
+      toast.error(err?.error || "자소서 생성에 실패했습니다.");
+      setLoading(false);
+      return;
     }
 
     setLoading(false);
@@ -93,7 +100,7 @@ export function GenerateForm({ experienceCards }: GenerateFormProps) {
 
       {experienceCards.length === 0 && (
         <p className="text-sm text-muted-foreground text-center">
-          경험카드를 먼저 작성해주세요. <a href="/experience/new" className="text-primary underline">경험카드 작성하기</a>
+          경험카드를 먼저 작성해주세요. <Link href="/experience/new" className="text-primary underline">경험카드 작성하기</Link>
         </p>
       )}
 

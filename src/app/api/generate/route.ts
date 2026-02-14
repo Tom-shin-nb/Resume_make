@@ -61,7 +61,9 @@ export async function POST(request: NextRequest) {
   try {
     generatedContent = await generateCoverLetter(systemPrompt, userPrompt);
   } catch {
-    return NextResponse.json({ error: "AI 생성에 실패했습니다." }, { status: 500 });
+    // AI 실패 시 크레딧 환불
+    await supabase.rpc("add_credits", { p_user_id: user.id, p_amount: 1 });
+    return NextResponse.json({ error: "AI 생성에 실패했습니다. 크레딧이 환불되었습니다." }, { status: 500 });
   }
 
   // 자소서 항목 저장

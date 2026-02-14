@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { toast } from "sonner";
 import type { ExperienceCard, CoverLetterItem } from "@/lib/types/database";
 
 interface CoverLetterEditorProps {
@@ -41,7 +42,10 @@ export function CoverLetterEditor({
 
   async function handleGenerate(item: CoverLetterItem) {
     const cardIds = selectedCards[item.id];
-    if (!cardIds?.length) return alert("경험카드를 선택해주세요.");
+    if (!cardIds?.length) {
+      toast.error("경험카드를 선택해주세요.");
+      return;
+    }
 
     setGeneratingItemId(item.id);
 
@@ -67,7 +71,7 @@ export function CoverLetterEditor({
       );
     } else {
       const err = await res.json();
-      alert(err.error || "생성에 실패했습니다.");
+      toast.error(err.error || "생성에 실패했습니다.");
     }
 
     setGeneratingItemId(null);
@@ -80,7 +84,7 @@ export function CoverLetterEditor({
   }
 
   async function handleSave() {
-    await fetch(`/api/cover-letters/${coverLetterId}`, {
+    const res = await fetch(`/api/cover-letters/${coverLetterId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -91,7 +95,12 @@ export function CoverLetterEditor({
         status: "completed",
       }),
     });
-    alert("저장되었습니다.");
+
+    if (res.ok) {
+      toast.success("저장되었습니다.");
+    } else {
+      toast.error("저장에 실패했습니다.");
+    }
   }
 
   return (
