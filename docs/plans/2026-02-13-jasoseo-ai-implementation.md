@@ -2692,3 +2692,43 @@ git commit -m "chore: final cleanup and build verification"
 | 12 | 요금제 + 결제 | 4 |
 | 13 | 마이페이지 | 1 |
 | 14 | 최종 확인 | 0 |
+| 15 | 보안 수정 (Zod 검증, 인증, 결제 검증) | 10 |
+| 16 | 테스트 인프라 및 핵심 테스트 | 6 |
+
+---
+
+### Task 15: 보안 수정 (2026-02-14)
+
+**변경 사항:**
+- Zod 입력 검증 스키마 추가 (`src/lib/validations/`)
+  - `experience.ts`: 경험카드 필드 화이트리스트 (user_id/id 주입 방지)
+  - `cover-letter.ts`: 자소서 CRUD 검증
+  - `generate.ts`: 생성 요청 검증 (UUID, 길이 제한)
+  - `payment.ts`: 결제 금액↔크레딧 매핑 검증
+- 모든 API 라우트에 Zod 스키마 적용
+- `cover-letters/[id]` GET/PUT에 인증 + 소유권 검증 추가
+- `generate` API에 경험카드 소유권 + 자소서 소유권 검증 추가
+- `payment/confirm`에 금액↔크레딧 매핑 검증 추가
+- Atomic 크레딧 RPC 함수 추가 (`add_credits`, `use_credit`) - race condition 방지
+- `generate` 라우트 크레딧 차감을 RPC `use_credit`으로 변경
+
+### Task 16: 테스트 인프라 및 핵심 테스트 (2026-02-14)
+
+**변경 사항:**
+- Vitest + @testing-library/react + jsdom 테스트 인프라 구축
+- `vitest.config.ts`: React 플러그인, jsdom 환경, @ 별칭
+- `src/tests/setup.ts`: jest-dom matcher 설정
+- `src/tests/mocks/supabase.ts`: Supabase 모킹 헬퍼
+- 프롬프트 빌더 단위 테스트 (7개): 스킬 감지, 프롬프트 구성 검증
+- 결제 검증 테스트 (4개): 금액-크레딧 매핑, 부정 결제 방지
+- 경험카드 검증 테스트 (3개): 필드 화이트리스트, 필수값 검증
+
+**검증 체크리스트:**
+- [x] `npm test` 전체 통과 (14/14)
+- [x] `npm run build` 성공
+- [x] 결제 금액↔크레딧 매핑 검증 테스트 통과
+- [x] 모든 API에 Zod 검증 적용
+- [x] cover-letters/[id] 인증 + 소유권 검증 추가
+- [x] generate API 경험카드 소유권 검증 추가
+- [x] 크레딧 atomic 차감 RPC 함수 추가
+- [x] experience API 필드 화이트리스트 적용

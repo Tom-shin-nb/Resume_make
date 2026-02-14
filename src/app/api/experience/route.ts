@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
+import { createExperienceCardSchema } from "@/lib/validations/experience";
 
 export async function GET() {
   const supabase = await createClient();
@@ -22,9 +23,14 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json();
+  const parsed = createExperienceCardSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "입력값이 올바르지 않습니다." }, { status: 400 });
+  }
+
   const { data, error } = await supabase
     .from("experience_cards")
-    .insert({ ...body, user_id: user.id })
+    .insert({ ...parsed.data, user_id: user.id })
     .select()
     .single();
 
