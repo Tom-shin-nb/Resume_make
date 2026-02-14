@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { getUser } from "@/lib/supabase/auth";
 import { NavUserMenu } from "./nav-user-menu";
+import { StickyHeader } from "./sticky-header";
 import { Button } from "@/components/ui/button";
 
 export async function Header() {
   const user = await getUser();
 
   return (
-    <header className="border-b">
+    <StickyHeader>
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link href="/" className="text-xl font-bold">
-          자소서AI
+          <span className="text-blue-600 dark:text-blue-400">자소서</span>
+          <span>AI</span>
         </Link>
         <nav className="flex items-center gap-4">
           {user ? (
@@ -35,12 +37,14 @@ export async function Header() {
                 <Button variant="ghost">로그인</Button>
               </Link>
               <Link href="/auth/signup">
-                <Button>무료로 시작하기</Button>
+                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                  무료로 시작하기
+                </Button>
               </Link>
             </>
           )}
         </nav>
       </div>
-    </header>
+    </StickyHeader>
   );
 }
