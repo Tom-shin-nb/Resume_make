@@ -118,3 +118,36 @@ CREATE TRIGGER update_experience_cards_updated_at
 CREATE TRIGGER update_cover_letters_updated_at
   BEFORE UPDATE ON public.cover_letters
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
+
+-- 크레딧 추가 (결제 후, atomic)
+CREATE OR REPLACE FUNCTION public.add_credits(p_user_id UUID, p_amount INTEGER)
+RETURNS INTEGER AS $$
+DECLARE
+  new_credits INTEGER;
+BEGIN
+  UPDATE public.users
+  SET credits = credits + p_amount
+  WHERE id = p_user_id
+  RETURNING credits INTO new_credits;
+  RETURN new_credits;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 크레딧 차감 (생성 시, 0 이하면 실패, atomic)
+CREATE OR REPLACE FUNCTION public.use_credit(p_user_id UUID)
+RETURNS INTEGER AS $$
+DECLARE
+  new_credits INTEGER;
+BEGIN
+  UPDATE public.users
+  SET credits = credits - 1
+  WHERE id = p_user_id AND credits > 0
+  RETURNING credits INTO new_credits;
+
+  IF new_credits IS NULL THEN
+    RAISE EXCEPTION 'insufficient_credits';
+  END IF;
+
+  RETURN new_credits;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
